@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer — TeamCoin</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .transfer-wrap { max-width: 520px; margin: 0 auto; }
+    .balance-card {
+      background: linear-gradient(135deg, rgba(244,196,48,0.12), rgba(244,196,48,0.03));
+      border: 1px solid rgba(244,196,48,0.35);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .balance-card .bal-label { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+    .balance-card .bal-amount {
+      font-size: 48px;
+      font-weight: 800;
+      font-family: 'Baloo 2', cursive;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .balance-card .bal-unit { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+    .quick-amounts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .quick-amt {
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .quick-amt:hover { border-color: var(--gold); color: var(--gold); }
+
+    .confirm-box {
+      background: rgba(244,196,48,0.08);
+      border: 1px solid rgba(244,196,48,0.25);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .confirm-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; }
+    .confirm-row:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .confirm-label { color: var(--muted); }
+    .confirm-value { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <div class="page-wrap">
+    <div class="transfer-wrap">
+      <h2 style="margin-bottom:20px">💸 Coins Transfer</h2>
+
+      <div id="alertBox" class="alert" style="display:none;margin-bottom:16px"></div>
+
+      <!-- BALANCE -->
+      <div class="balance-card">
+        <div class="bal-label">आपका Balance</div>
+        <div class="bal-amount" id="myBalance">—</div>
+        <div class="bal-unit">🪙 TeamCoins</div>
+      </div>
+
+      <!-- TRANSFER FORM -->
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-bottom:20px">किसे भेजें?</h3>
+
+        <div class="input-group">
+          <label class="input-label">Username</label>
+          <input type="text" id="toUsername" class="input" placeholder="@username (जिसे भेजना है)" />
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Amount (TeamCoins)</label>
+          <input type="number" id="amount" class="input" placeholder="कितने coins भेजें?" min="1" />
+        </div>
+
+        <div class="quick-amounts">
+          <span class="quick-amt" onclick="setAmt(5)">5</span>
+          <span class="quick-amt" onclick="setAmt(10)">10</span>
+          <span class="quick-amt" onclick="setAmt(25)">25</span>
+          <span class="quick-amt" onclick="setAmt(50)">50</span>
+          <span class="quick-amt" onclick="setAmt(100)">100</span>
+        </div>
+
+        <!-- CONFIRM BOX -->
+        <div class="confirm-box" id="confirmBox">
+          <div class="confirm-row">
+            <span class="confirm-label">प्राप्तकर्ता</span>
+            <span class="confirm-value" id="confirmTo">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-label">Amount</span>
+            <span class="confirm-value" style="color:var(--gold)" id="confirmAmt">—</span>
+          </div>
+          <div class="confirm-row">
+            <span class="confirm-label">बाद में Balance</span>
+            <span class="confirm-value" id="confirmAfter">—</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-outline" style="flex:1" onclick="previewTransfer()">👁️ Preview</button>
+          <button class="btn btn-gold btn-lg" style="flex:2" onclick="doTransfer()" id="transferBtn">
+            💸 Transfer करो
+          </button>
+        </div>
+      </div>
+
+      <!-- HOW TO USE -->
+      <div class="card">
+        <h4 style="margin-bottom:12px">ℹ️ Transfer Rules</h4>
+        <ul style="color:var(--muted);font-size:14px;line-height:2;padding-left:18px">
+          <li>Transfer करने के लिए पर्याप्त balance होना चाहिए</li>
+          <li>खुद को transfer नहीं कर सकते</li>
+          <li>Minimum transfer: <strong style="color:var(--text)">1 TeamCoin</strong></li>
+          <li>Transfer तुरंत और permanent होता है</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav-footer.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    let myCoins = 0;
+
+    async function loadBalance() {
+      const data = await apiCall("/me");
+      myCoins = parseFloat(data.user?.coins || 0);
+      document.getElementById("myBalance").innerText = myCoins.toLocaleString();
+    }
+
+    function setAmt(val) {
+      document.getElementById("amount").value = val;
+    }
+
+    function previewTransfer() {
+      const to = document.getElementById("toUsername").value.trim();
+      const amt = parseFloat(document.getElementById("amount").value);
+
+      if (!to) return showAlert("alertBox", "Username डालो!", "error");
+      if (!amt || amt <= 0) return showAlert("alertBox", "Amount डालो!", "error");
+      if (amt > myCoins) return showAlert("alertBox", `आपके पास सिर्फ ${myCoins} TeamCoins हैं!`, "error");
+
+      document.getElementById("confirmTo").innerText = "@" + to;
+      document.getElementById("confirmAmt").innerText = `🪙 ${amt} TeamCoins`;
+      document.getElementById("confirmAfter").innerText = `🪙 ${(myCoins - amt).toLocaleString()}`;
+      document.getElementById("confirmBox").style.display = "block";
+    }
+
+    async function doTransfer() {
+      const to_username = document.getElementById("toUsername").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+
+      if (!to_username) return showAlert("alertBox", "Username डालो!", "error");
+      if (!amount || amount <= 0) return showAlert("alertBox", "Amount डालो!", "error");
+      if (amount > myCoins) return showAlert("alertBox", `पर्याप्त coins नहीं हैं!`, "error");
+
+      const btn = document.getElementById("transferBtn");
+      btn.innerHTML = '<span class="spinner-sm"></span> Transfer...';
+      btn.disabled = true;
+
+      const data = await apiCall("/coins/transfer", "POST", { to_username, amount });
+      if (data.error) showAlert("alertBox", data.error, "error");
+      else {
+        showAlert("alertBox", data.message, "success");
+        document.getElementById("confirmBox").style.display = "none";
+        document.getElementById("toUsername").value = "";
+        document.getElementById("amount").value = "";
+        await loadBalance();
+      }
+
+      btn.innerHTML = "💸 Transfer करो";
+      btn.disabled = false;
+    }
+
+    loadBalance();
+  </script>
+</body>
+</html>

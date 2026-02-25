@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team — TeamCoin</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .team-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+    .team-tab {
+      padding: 10px 20px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+      font-family: 'Hind', sans-serif;
+    }
+    .team-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .member-card {
+      background: var(--dark3);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .member-info { display: flex; align-items: center; gap: 12px; }
+    .member-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--dark2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      border: 2px solid var(--border);
+    }
+    .member-avatar.leader { border-color: var(--gold); }
+    .member-username { font-weight: 600; font-size: 15px; }
+    .member-coins { font-size: 12px; color: var(--muted); }
+
+    .vote-bar-wrap {
+      background: var(--dark2);
+      border-radius: 4px;
+      height: 6px;
+      flex: 1;
+      max-width: 80px;
+      overflow: hidden;
+    }
+    .vote-bar { height: 100%; background: var(--gold); border-radius: 4px; transition: width 0.4s; }
+
+    .open-team-card {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s;
+    }
+    .open-team-card:hover { border-color: var(--gold); }
+    .team-name-text { font-weight: 600; font-size: 15px; }
+    .team-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .spots-badge {
+      background: rgba(46,160,67,0.15);
+      border: 1px solid var(--accent);
+      color: #3fb950;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .create-form {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .team-hierarchy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 20px 0;
+    }
+    .hier-box {
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      min-width: 160px;
+    }
+    .hier-box.highlight { border-color: var(--gold); color: var(--gold); }
+    .hier-arrow { color: var(--muted); font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="page-wrap">
+    <h2 style="margin-bottom:20px">👥 Team Management</h2>
+
+    <div id="alertBox" class="alert" style="display:none;margin-bottom:16px"></div>
+
+    <div class="team-tabs">
+      <button class="team-tab active" onclick="showTeamTab('myteam')">👤 My Team</button>
+      <button class="team-tab" onclick="showTeamTab('join')">🔍 Join करो</button>
+      <button class="team-tab" onclick="showTeamTab('create')">➕ बनाओ</button>
+    </div>
+
+    <!-- MY TEAM TAB -->
+    <div id="tab-myteam">
+      <div id="noTeamMsg" style="display:none" class="card" style="text-align:center;padding:40px">
+        <div style="font-size:48px;margin-bottom:12px">👥</div>
+        <h3 style="margin-bottom:8px">आप किसी team में नहीं हैं</h3>
+        <p style="color:var(--muted);margin-bottom:20px;font-size:14px">Team join करो या नई बनाओ।</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-gold" onclick="showTeamTab('join')">🔍 Team ढूंढो</button>
+          <button class="btn btn-green" onclick="showTeamTab('create')">➕ नई Team</button>
+        </div>
+      </div>
+
+      <div id="myTeamCard" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+            <div>
+              <h3 id="myTeamName" style="margin-bottom:4px">Team Name</h3>
+              <p id="myTeamLevel" style="color:var(--muted);font-size:14px">Level 1</p>
+            </div>
+            <div id="myTeamLeaderBadge" style="display:none">
+              <span style="background:rgba(244,196,48,0.2);border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700">
+                👑 आज का Leader: <span id="myTeamLeader">—</span>
+              </span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px">
+              <span>Team Size</span>
+              <span id="myTeamSize">0 / 9</span>
+            </div>
+            <div style="background:var(--dark3);border-radius:30px;height:8px;overflow:hidden">
+              <div id="myTeamBar" style="height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:30px;transition:width 0.5s;width:0%"></div>
+            </div>
+          </div>
+
+          <h4 style="font-size:15px;color:var(--muted);margin-bottom:12px">🗳️ Members — Vote करो</h4>
+          <div id="membersList" style="display:flex;flex-direction:column;gap:8px"></div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:8px">📨 Team Invite Code:</p>
+            <div style="display:flex;gap:8px">
+              <div id="inviteCodeBox" style="background:var(--dark3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:15px;color:var(--gold);flex:1"></div>
+              <button class="btn btn-outline" onclick="copyInvite()">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HIERARCHY -->
+        <div class="card">
+          <h4 style="margin-bottom:16px">⬆️ Team Hierarchy</h4>
+          <div class="team-hierarchy" id="hierarchyBox">
+            <div style="color:var(--muted);font-size:14px">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOIN TAB -->
+    <div id="tab-join" style="display:none">
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-bottom:8px">Team ID से Join करो</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:14px">कोई Team ID या Invite Code है? यहाँ डालो।</p>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="joinTeamId" class="input" placeholder="Team ID डालो..." style="flex:1" />
+          <button class="btn btn-gold" onclick="joinTeam()">Join करो</button>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:16px">🔍 Available Teams</h3>
+      <div id="openTeamsList" style="display:flex;flex-direction:column;gap:10px">
+        <div style="color:var(--muted);font-size:14px">Loading...</div>
+      </div>
+    </div>
+
+    <!-- CREATE TAB -->
+    <div id="tab-create" style="display:none">
+      <div class="create-form">
+        <h3 style="margin-bottom:6px">➕ नई Team बनाओ</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Team बनाने पर <strong style="color:var(--gold)">+15 TeamCoins</strong> मिलेंगे!</p>
+        <div class="input-group">
+          <label class="input-label">Team का नाम</label>
+          <input type="text" id="teamNameInput" class="input" placeholder="जैसे: Champions Team, Delhi Squad..." />
+        </div>
+        <button class="btn btn-gold btn-lg btn-full" onclick="createTeam()" id="createBtn">
+          ➕ Team बनाओ
+        </button>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:12px">📋 Team Rules</h4>
+        <ul style="color:var(--muted);font-size:14px;line-height:2;padding-left:20px">
+          <li>एक team में maximum <strong style="color:var(--text)">9 members</strong> हो सकते हैं</li>
+          <li>एक user एक ही Level-1 team का member हो सकता है</li>
+          <li>हर रोज़ team members अपना <strong style="color:var(--gold)">Leader vote</strong> दे सकते हैं</li>
+          <li>जब 9 teams के leaders बन जाते हैं, वे मिलकर <strong style="color:var(--text)">Upper Level Team</strong> बनाते हैं</li>
+          <li>Leader बनने पर <strong style="color:var(--gold)">+50 TeamCoins</strong> मिलते हैं</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav-footer.js"></script>
+  <script>
+    if (!requireAuth()) {}
+    let myTeamId = null;
+
+    function showTeamTab(tab) {
+      ["myteam","join","create"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none";
+        document.querySelectorAll(".team-tab")[["myteam","join","create"].indexOf(t)].classList.toggle("active", t === tab);
+      });
+      if (tab === "join") loadOpenTeams();
+    }
+
+    async function loadMyTeam() {
+      try {
+        const data = await apiCall("/me");
+        if (!data.team) {
+          document.getElementById("noTeamMsg").style.display = "block";
+          document.getElementById("myTeamCard").style.display = "none";
+          return;
+        }
+        const team = data.team;
+        myTeamId = team.id;
+        document.getElementById("noTeamMsg").style.display = "none";
+        document.getElementById("myTeamCard").style.display = "block";
+        document.getElementById("myTeamName").innerText = `👥 ${team.name || "My Team"}`;
+        document.getElementById("myTeamLevel").innerText = `Level ${team.level || 1} Team`;
+        document.getElementById("myTeamSize").innerText = `${team.member_count} / 9`;
+        document.getElementById("myTeamBar").style.width = `${(team.member_count / 9) * 100}%`;
+        document.getElementById("inviteCodeBox").innerText = team.id;
+        window._inviteCode = team.id;
+
+        if (data.today_leader) {
+          document.getElementById("myTeamLeaderBadge").style.display = "block";
+          document.getElementById("myTeamLeader").innerText = "@" + data.today_leader.username;
+        }
+
+        loadTeamDetail(team.id);
+        loadHierarchy(team.level || 1);
+      } catch(e) {
+        showAlert("alertBox", "Team data load नहीं हो पाया।", "error");
+      }
+    }
+
+    async function loadTeamDetail(teamId) {
+      const data = await apiCall(`/team/info/${teamId}`);
+      const list = document.getElementById("membersList");
+      const maxVotes = Math.max(...Object.values(data.vote_counts || {}), 1);
+
+      list.innerHTML = data.members.map(m => {
+        const votes = data.vote_counts?.[m.id] || 0;
+        const isLeader = data.today_leader?.id === m.id;
+        const pct = Math.round((votes / maxVotes) * 100);
+        return `
+          <div class="member-card">
+            <div class="member-info">
+              <div class="member-avatar ${isLeader ? 'leader' : ''}">${isLeader ? "👑" : "👤"}</div>
+              <div>
+                <div class="member-username">@${m.username}</div>
+                <div class="member-coins">🪙 ${parseFloat(m.coins).toLocaleString()}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div>
+                <div style="font-size:12px;color:var(--muted);text-align:right;margin-bottom:3px">${votes} votes</div>
+                <div class="vote-bar-wrap"><div class="vote-bar" style="width:${pct}%"></div></div>
+              </div>
+              <button class="btn btn-gold" style="font-size:12px;padding:6px 12px" onclick="voteFor(${m.id}, '@${m.username}')">Vote</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function voteFor(candidateId, name) {
+      const data = await apiCall("/team/vote", "POST", { candidate_id: candidateId });
+      if (data.error) showAlert("alertBox", data.error, "error");
+      else {
+        showAlert("alertBox", data.message, "success");
+        setTimeout(() => loadTeamDetail(myTeamId), 600);
+      }
+    }
+
+    function loadHierarchy(level) {
+      const box = document.getElementById("hierarchyBox");
+      let html = "";
+      for (let l = level; l >= 1; l--) {
+        html += `<div class="hier-box ${l === level ? 'highlight' : ''}">
+          ${l === level ? "📍 " : ""}Level ${l} Team
+        </div>`;
+        if (l > 1) html += `<div class="hier-arrow">⬆️</div>`;
+      }
+      if (level > 1) html = `<div class="hier-box" style="border-color:var(--gold);color:var(--gold)">🏆 Level ${level+1} (Next)</div><div class="hier-arrow">⬆️</div>` + html;
+      box.innerHTML = html;
+    }
+
+    async function loadOpenTeams() {
+      const data = await apiCall("/teams/open");
+      const list = document.getElementById("openTeamsList");
+      if (!data.teams?.length) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:14px;padding:20px;text-align:center">कोई open team नहीं है। नई बनाओ!</div>`;
+        return;
+      }
+      list.innerHTML = data.teams.map(t => `
+        <div class="open-team-card">
+          <div>
+            <div class="team-name-text">👥 ${t.name || "Team #" + t.id}</div>
+            <div class="team-meta">ID: ${t.id} • ${t.member_count} members</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="spots-badge">${9 - t.member_count} spots बाकी</span>
+            <button class="btn btn-gold" style="font-size:13px;padding:7px 14px" onclick="quickJoin(${t.id})">Join</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function joinTeam() {
+      const id = parseInt(document.getElementById("joinTeamId").value);
+      if (!id) return showAlert("alertBox", "Team ID डालो!", "error");
+      const data = await apiCall("/team/join", "POST", { team_id: id });
+      if (data.error) showAlert("alertBox", data.error, "error");
+      else {
+        showAlert("alertBox", data.message, "success");
+        setTimeout(() => { showTeamTab("myteam"); loadMyTeam(); }, 800);
+      }
+    }
+
+    async function quickJoin(teamId) {
+      const data = await apiCall("/team/join", "POST", { team_id: teamId });
+      if (data.error) showAlert("alertBox", data.error, "error");
+      else {
+        showAlert("alertBox", data.message, "success");
+        setTimeout(() => { showTeamTab("myteam"); loadMyTeam(); }, 800);
+      }
+    }
+
+    async function createTeam() {
+      const name = document.getElementById("teamNameInput").value.trim();
+      const btn = document.getElementById("createBtn");
+      btn.innerHTML = '<span class="spinner-sm"></span> बन रहा है...';
+      btn.disabled = true;
+      const data = await apiCall("/team/create", "POST", { name });
+      if (data.error) showAlert("alertBox", data.error, "error");
+      else {
+        showAlert("alertBox", `${data.message} — Invite Code: ${data.invite_code}`, "success");
+        setTimeout(() => { showTeamTab("myteam"); loadMyTeam(); }, 1000);
+      }
+      btn.innerHTML = "➕ Team बनाओ";
+      btn.disabled = false;
+    }
+
+    function copyInvite() {
+      navigator.clipboard.writeText(String(window._inviteCode || "")).then(() => {
+        showAlert("alertBox", "Invite Code copy हो गया!", "success");
+      });
+    }
+
+    loadMyTeam();
+  </script>
+</body>
+</html>

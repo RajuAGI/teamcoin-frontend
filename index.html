@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamCoin — DAO Governance Platform</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: radial-gradient(ellipse at top, rgba(244,196,48,0.08) 0%, transparent 70%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(244,196,48,0.15);
+      border: 1px solid rgba(244,196,48,0.3);
+      color: var(--gold);
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+    .hero h1 .gold { color: var(--gold); }
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 28px;
+      line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* LIVE STATS */
+    .live-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      background: #2ea043;
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* TOP LEADER CARD */
+    .top-leader-card {
+      background: linear-gradient(135deg, rgba(244,196,48,0.1), rgba(244,196,48,0.03));
+      border: 1px solid rgba(244,196,48,0.3);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .top-leader-card .crown { font-size: 48px; margin-bottom: 8px; }
+    .top-leader-card h2 { color: var(--gold); font-size: 22px; margin-bottom: 4px; }
+    .top-leader-card p { color: var(--muted); font-size: 14px; }
+    .leader-name {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 12px 0 8px;
+    }
+    .leader-level {
+      background: rgba(244,196,48,0.2);
+      color: var(--gold);
+      padding: 3px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    /* TOP HOLDERS */
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .holders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+    .holder-card {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s;
+    }
+    .holder-card:hover { border-color: var(--gold); }
+    .holder-rank {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: 'Baloo 2', cursive;
+      width: 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .holder-rank.r1 { color: #ffd700; }
+    .holder-rank.r2 { color: #c0c0c0; }
+    .holder-rank.r3 { color: #cd7f32; }
+    .holder-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--dark3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .holder-name { font-weight: 600; font-size: 15px; }
+    .holder-coins { color: var(--gold); font-size: 13px; font-weight: 600; }
+
+    /* HOW IT WORKS */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .how-card {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .how-icon { font-size: 36px; margin-bottom: 12px; }
+    .how-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .how-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* Coin rewards table */
+    .rewards-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--dark2);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+    .rewards-table th {
+      background: var(--dark3);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .rewards-table td {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .rewards-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    @media (max-width: 600px) {
+      .hero { padding: 40px 16px 30px; }
+      .holders-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">🟢 <span class="live-dot"></span> Live Platform</div>
+    <h1>स्वागत है <span class="gold">TeamCoin</span> में</h1>
+    <p>Team बनाओ • Vote करो • Leader बनो • <strong style="color:var(--gold)">TeamCoins</strong> कमाओ</p>
+    <div class="hero-btns">
+      <a href="login.html" class="btn btn-gold btn-lg">🚀 अभी Join करो</a>
+      <a href="#how" class="btn btn-outline btn-lg">📖 कैसे काम करता है?</a>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- LIVE STATS -->
+    <div class="stats-row" id="liveStats">
+      <div class="stat-card">
+        <div class="stat-val" id="statUsers">—</div>
+        <div class="stat-label">👥 कुल Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statTeams">—</div>
+        <div class="stat-label">🤝 कुल Teams</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statCoins">—</div>
+        <div class="stat-label">🪙 Coins Distributed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statLevel">—</div>
+        <div class="stat-label">⚡ Max Level</div>
+      </div>
+    </div>
+
+    <!-- TOP LEADER -->
+    <div class="top-leader-card" id="topLeaderSection" style="display:none">
+      <div class="crown">👑</div>
+      <h2>आज का सर्वोच्च Leader</h2>
+      <div class="leader-name" id="topLeaderName">—</div>
+      <div class="leader-level" id="topLeaderLevel">Level 1</div>
+      <p id="topLeaderVotes" style="color:var(--muted)"></p>
+    </div>
+
+    <!-- TOP COIN HOLDERS -->
+    <div class="section-title">🏆 Top TeamCoin Holders</div>
+    <div class="holders-grid" id="holdersGrid">
+      <div style="color:var(--muted);font-size:14px;padding:20px">Loading...</div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="section-title" id="how">⚙️ कैसे काम करता है?</div>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-icon">📝</div>
+        <h3>1. Register करो</h3>
+        <p>Free account बनाओ। Registration पर तुरंत 10 TeamCoins मिलेंगे!</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">👥</div>
+        <h3>2. Team बनाओ</h3>
+        <p>9 members की team बनाओ या किसी की team join करो।</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">🗳️</div>
+        <h3>3. Vote करो</h3>
+        <p>हर रोज़ अपनी team का leader चुनो। Vote देने पर coins मिलते हैं!</p>
+      </div>
+      <div class="how-card">
+        <div class="how-icon">⬆️</div>
+        <h3>4. Level Up</h3>
+        <p>9 teams के leaders मिलकर upper level की team बनाते हैं।</p>
+      </div>
+    </div>
+
+    <!-- REWARDS TABLE -->
+    <div class="section-title">🪙 Coin Rewards</div>
+    <table class="rewards-table">
+      <thead>
+        <tr>
+          <th>Activity</th>
+          <th>Coins मिलेंगे</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>📝 Registration</td><td><span class="coin-badge">🪙 10</span></td></tr>
+        <tr><td>☀️ Daily Login</td><td><span class="coin-badge">🪙 5</span></td></tr>
+        <tr><td>🗳️ Vote देना</td><td><span class="coin-badge">🪙 2</span></td></tr>
+        <tr><td>👥 नया User Refer करना</td><td><span class="coin-badge">🪙 20</span></td></tr>
+        <tr><td>🤝 Team Join करना</td><td><span class="coin-badge">🪙 10</span></td></tr>
+        <tr><td>➕ Team बनाना</td><td><span class="coin-badge">🪙 15</span></td></tr>
+        <tr><td>👑 Team Leader बनना</td><td><span class="coin-badge">🪙 50</span></td></tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav-footer.js"></script>
+  <script>
+    async function loadStats() {
+      try {
+        const data = await apiCall("/stats");
+        document.getElementById("statUsers").innerText = data.total_users?.toLocaleString() || "0";
+        document.getElementById("statTeams").innerText = data.total_teams?.toLocaleString() || "0";
+        document.getElementById("statCoins").innerText = (data.total_coins_distributed || 0).toLocaleString();
+        document.getElementById("statLevel").innerText = data.max_level || "1";
+      } catch(e) {}
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const data = await apiCall("/leaderboard");
+
+        // Top leader
+        if (data.top_leader) {
+          document.getElementById("topLeaderSection").style.display = "block";
+          document.getElementById("topLeaderName").innerText = "@" + data.top_leader.username;
+          document.getElementById("topLeaderLevel").innerText = `Level ${data.top_leader.level}`;
+          document.getElementById("topLeaderVotes").innerText = `${data.top_leader.vote_count} votes`;
+        }
+
+        // Top coin holders
+        const grid = document.getElementById("holdersGrid");
+        if (data.top_coin_holders?.length) {
+          const rankEmoji = ["🥇","🥈","🥉"];
+          grid.innerHTML = data.top_coin_holders.map((u, i) => `
+            <div class="holder-card">
+              <div class="holder-rank ${i < 3 ? 'r' + (i+1) : ''}">${rankEmoji[i] || (i+1)}</div>
+              <div class="holder-avatar">👤</div>
+              <div>
+                <div class="holder-name">@${u.username}</div>
+                <div class="holder-coins">🪙 ${parseFloat(u.coins).toLocaleString()} TeamCoins</div>
+              </div>
+            </div>
+          `).join("");
+        } else {
+          grid.innerHTML = `<div style="color:var(--muted);font-size:14px;padding:20px">अभी कोई data नहीं। पहले register करो!</div>`;
+        }
+      } catch(e) {
+        document.getElementById("holdersGrid").innerHTML = `<div style="color:var(--muted);padding:20px">Backend connect नहीं हो पाया।</div>`;
+      }
+    }
+
+    loadStats();
+    loadLeaderboard();
+  </script>
+</body>
+</html>

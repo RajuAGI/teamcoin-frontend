@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register — TeamCoin</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-wrap {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-box {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo h1 { font-size: 28px; color: var(--gold); }
+    .auth-logo p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .auth-tabs {
+      display: flex;
+      background: var(--dark3);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: 'Hind', sans-serif;
+    }
+    .auth-tab.active { background: var(--dark2); color: var(--text); box-shadow: 0 1px 6px rgba(0,0,0,0.3); }
+    .ref-box {
+      background: rgba(244,196,48,0.08);
+      border: 1px solid rgba(244,196,48,0.2);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <h1>🪙 TeamCoin</h1>
+        <p>DAO Governance Platform</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="showTab('login')">🔐 Login</button>
+        <button class="auth-tab" onclick="showTab('register')">📝 Register</button>
+      </div>
+
+      <div id="alertBox" class="alert" style="display:none"></div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <div class="input-group">
+          <label class="input-label">Email</label>
+          <input type="email" id="loginEmail" class="input" placeholder="आपका email" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input type="password" id="loginPass" class="input" placeholder="Password" />
+        </div>
+        <button class="btn btn-gold btn-full btn-lg" onclick="doLogin()" id="loginBtn">
+          Login करें
+        </button>
+        <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+          नए हो? <a href="#" onclick="showTab('register')" style="color:var(--gold)">Register करो →</a>
+        </p>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" style="display:none">
+        <div id="refBadge" class="ref-box">
+          🎁 Referral code: <strong id="refCodeDisplay"></strong> — आपको extra coins मिलेंगे!
+        </div>
+        <div class="input-group">
+          <label class="input-label">Username</label>
+          <input type="text" id="regUsername" class="input" placeholder="अपना username चुनो" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Email</label>
+          <input type="email" id="regEmail" class="input" placeholder="आपका email" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input type="password" id="regPass" class="input" placeholder="कम से कम 6 characters" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Referral Code (Optional)</label>
+          <input type="text" id="regRef" class="input" placeholder="किसी का referral code" />
+        </div>
+        <button class="btn btn-green btn-full btn-lg" onclick="doRegister()" id="regBtn">
+          🚀 Register करें
+        </button>
+        <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+          पहले से account है? <a href="#" onclick="showTab('login')" style="color:var(--gold)">Login करो →</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="nav-footer.js"></script>
+  <script>
+    // URL से referral code पकड़ो
+    const urlRef = new URLSearchParams(window.location.search).get("ref");
+    if (urlRef) {
+      document.getElementById("regRef").value = urlRef;
+      document.getElementById("refCodeDisplay").innerText = urlRef;
+      document.getElementById("refBadge").style.display = "block";
+      showTab("register");
+    }
+
+    function showTab(tab) {
+      document.getElementById("loginForm").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("registerForm").style.display = tab === "register" ? "block" : "none";
+      document.querySelectorAll(".auth-tab").forEach((el, i) => {
+        el.classList.toggle("active", (i === 0) === (tab === "login"));
+      });
+      document.getElementById("alertBox").style.display = "none";
+    }
+
+    async function doLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+      if (!email || !password) return showAlert("alertBox", "Email और Password भरें", "error");
+
+      const btn = document.getElementById("loginBtn");
+      btn.innerHTML = '<span class="spinner-sm"></span> Login...';
+      btn.disabled = true;
+
+      try {
+        const data = await apiCall("/login", "POST", { email, password });
+        if (data.error) {
+          showAlert("alertBox", data.error, "error");
+        } else {
+          localStorage.setItem("tc_token", data.token);
+          // username get करो
+          const me = await apiCall("/me");
+          localStorage.setItem("tc_username", me.user?.username || "User");
+          localStorage.setItem("tc_referral", me.user?.referral_code || "");
+          showAlert("alertBox", data.message, "success");
+          setTimeout(() => window.location.href = "dashboard.html", 1000);
+        }
+      } catch(e) {
+        showAlert("alertBox", "Backend से connect नहीं हो पाया", "error");
+      }
+      btn.innerHTML = "Login करें";
+      btn.disabled = false;
+    }
+
+    async function doRegister() {
+      const username = document.getElementById("regUsername").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPass").value;
+      const referral_code = document.getElementById("regRef").value.trim().toUpperCase();
+
+      if (!username || !email || !password) return showAlert("alertBox", "सभी fields भरें", "error");
+
+      const btn = document.getElementById("regBtn");
+      btn.innerHTML = '<span class="spinner-sm"></span> Register...';
+      btn.disabled = true;
+
+      try {
+        const data = await apiCall("/register", "POST", { username, email, password, referral_code });
+        if (data.error) {
+          showAlert("alertBox", data.error, "error");
+        } else {
+          localStorage.setItem("tc_token", data.token);
+          localStorage.setItem("tc_username", username);
+          localStorage.setItem("tc_referral", data.referral_code || "");
+          showAlert("alertBox", data.message, "success");
+          setTimeout(() => window.location.href = "dashboard.html", 1200);
+        }
+      } catch(e) {
+        showAlert("alertBox", "Backend से connect नहीं हो पाया", "error");
+      }
+      btn.innerHTML = "🚀 Register करें";
+      btn.disabled = false;
+    }
+
+    // Enter key support
+    document.addEventListener("keypress", e => {
+      if (e.key === "Enter") {
+        if (document.getElementById("loginForm").style.display !== "none") doLogin();
+        else doRegister();
+      }
+    });
+  </script>
+</body>
+</html>
