@@ -1,4 +1,4 @@
-const BACKEND = "https://YOUR-BACKEND.onrender.com"; // ← यहाँ अपना Render URL डालो
+const BACKEND = "https://teamcoin-backend.onrender.com"; // ← यहाँ अपना Render URL डालो
 
 const NAV_HTML = `
 <nav>
