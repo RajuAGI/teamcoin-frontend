@@ -1,4 +1,4 @@
-const BACKEND = "https://teamcoin-backend.onrender.com"; // ← यहाँ अपना Render URL डालो
+const BACKEND = "https://teamcoin-backend.onrender.com"; // ✅ Fixed URL
 
 const NAV_HTML = `
 <nav>
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Auth state
-  const token = localStorage.getItem("tc_token");
+  const token    = localStorage.getItem("tc_token");
   const username = localStorage.getItem("tc_username");
   const authLink = document.getElementById("navAuthLink");
   if (token && username && authLink) {
@@ -58,7 +58,7 @@ function logout() {
   window.location.href = "login.html";
 }
 
-function getToken() { return localStorage.getItem("tc_token"); }
+function getToken()    { return localStorage.getItem("tc_token"); }
 function getUsername() { return localStorage.getItem("tc_username"); }
 
 function requireAuth() {
